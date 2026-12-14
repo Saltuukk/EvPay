@@ -5,10 +5,12 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.evpay.databinding.ItemExpenseBinding
 import com.example.evpay.model.Expense
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 class ExpenseAdapter(
-    private var expenseList: List<Expense>,
+    private var expenses: List<Expense>,
     private val onLongClick: (Expense) -> Unit
 ) : RecyclerView.Adapter<ExpenseAdapter.ExpenseViewHolder>() {
 
@@ -23,12 +25,16 @@ class ExpenseAdapter(
     }
 
     override fun onBindViewHolder(holder: ExpenseViewHolder, position: Int) {
-        val expense = expenseList[position]
+        val expense = expenses[position]
+        val dateFormat = SimpleDateFormat("dd MMM HH:mm", Locale("tr"))
+        val formattedDate = dateFormat.format(Date(expense.timestamp))
+
         holder.binding.tvExpenseTitle.text = expense.title
         holder.binding.tvExpenseAmount.text = String.format(Locale.getDefault(), "%.2f ₺", expense.amount)
 
-        val splitText = if (expense.splitType == "EQUAL") "%50 Ortak" else "%100 Karşı Taraf"
-        holder.binding.tvExpenseDetails.text = "${expense.category} • Ödeyen: ${expense.paidByName} ($splitText)"
+        val splitText = if (expense.splitType == "EQUAL") "%50 Ortak" else "%100 Tam"
+        holder.binding.tvExpenseDetails.text =
+            "${expense.category} • Ödeyen: ${expense.paidByName} ($splitText) • $formattedDate"
 
         holder.itemView.setOnLongClickListener {
             onLongClick(expense)
@@ -36,10 +42,10 @@ class ExpenseAdapter(
         }
     }
 
-    override fun getItemCount(): Int = expenseList.size
+    override fun getItemCount(): Int = expenses.size
 
     fun updateList(newList: List<Expense>) {
-        expenseList = newList
+        expenses = newList
         notifyDataSetChanged()
     }
 }

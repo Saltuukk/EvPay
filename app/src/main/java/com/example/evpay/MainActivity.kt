@@ -28,7 +28,7 @@ class MainActivity : AppCompatActivity() {
     private var currentRoomId: String = ""
     private var currentInviteCode: String = ""
     private var expensesListener: ListenerRegistration? = null
-    private val memberNames = mutableMapOf<String, String>() // UID -> İsim eşleşmesi
+    private val memberNames = mutableMapOf<String, String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,32 +58,28 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupButtons() {
-        // Yeni harcama ekleme ekranına git
         binding.fabAddExpense.setOnClickListener {
             startActivity(Intent(this, AddExpenseActivity::class.java))
         }
 
-        // Ortak alışveriş listesine git
         binding.btnShoppingList.setOnClickListener {
             val intent = Intent(this, ShoppingListActivity::class.java)
             intent.putExtra("ROOM_ID", currentRoomId)
             startActivity(intent)
         }
-        // Düzenli fatura takibine git
+
         binding.btnBills.setOnClickListener {
             val intent = Intent(this, BillsActivity::class.java)
             intent.putExtra("ROOM_ID", currentRoomId)
             startActivity(intent)
         }
 
-        // Harcama analizi ekranına git
         binding.btnAnalytics.setOnClickListener {
             val intent = Intent(this, AnalyticsActivity::class.java)
             intent.putExtra("ROOM_ID", currentRoomId)
             startActivity(intent)
         }
 
-        // Davet koduna dokununca panoya kopyala
         binding.tvInviteCode.setOnClickListener {
             if (currentInviteCode.isNotEmpty()) {
                 val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -93,12 +89,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Hesaplaş (Bakiyeyi sıfırla)
         binding.btnSettleUp.setOnClickListener {
             confirmSettleUp()
         }
 
-        // Çıkış yap
         binding.btnLogout.setOnClickListener {
             auth.signOut()
             goToLogin()
@@ -125,7 +119,8 @@ class MainActivity : AppCompatActivity() {
                 if (roomDoc != null && roomDoc.exists()) {
                     val roomName = roomDoc.getString("roomName") ?: "Evim"
                     currentInviteCode = roomDoc.getString("inviteCode") ?: ""
-                    val members = roomDoc.get("members") as? List<String> ?: emptyList()
+                    val rawMembers = roomDoc.get("members") as? List<String> ?: emptyList()
+                    val members = rawMembers.distinct()
 
                     binding.tvRoomName.text = roomName
                     binding.tvInviteCode.text = "Davet Kodu: $currentInviteCode (Kopyalamak için dokun)"
@@ -138,13 +133,17 @@ class MainActivity : AppCompatActivity() {
     private fun fetchMemberNamesAndListenExpenses(roomId: String, members: List<String>) {
         if (members.isEmpty()) return
 
-        var fetchedCount = 0
+        var completedCount = 0
         for (memberUid in members) {
             db.collection("users").document(memberUid).get()
-                .addOnSuccessListener { doc ->
-                    memberNames[memberUid] = doc.getString("name") ?: "Üye"
-                    fetchedCount++
-                    if (fetchedCount == members.size) {
+                .addOnCompleteListener { task ->
+                    if (task.isSuccessful && task.result != null) {
+                        memberNames[memberUid] = task.result.getString("name") ?: "Üye"
+                    } else {
+                        memberNames[memberUid] = "Üye"
+                    }
+                    completedCount++
+                    if (completedCount == members.size) {
                         listenExpenses(roomId, members)
                     }
                 }
@@ -159,6 +158,11 @@ class MainActivity : AppCompatActivity() {
             .addSnapshotListener { snapshots, _ ->
                 if (snapshots != null) {
                     val list = snapshots.toObjects(Expense::class.java)
+                    for (e in list) {
+                        if (e.paidByUid.isNotEmpty() && e.paidByName.isNotEmpty()) {
+                            memberNames[e.paidByUid] = e.paidByName
+                        }
+                    }
                     expenseAdapter.updateList(list)
                     calculateBalance(list, members)
                 }
@@ -176,8 +180,11 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val user1 = members[0]
-        val user2 = members[1]
+        // Harcama yapan tüm benzersiz kişileri veya son 2 aktif üyeyi baz al
+        val activeUids = (members + expenses.map { it.paidByUid }.filter { it.isNotEmpty() }).distinct()
+        val user1 = activeUids.first()
+        val user2 = activeUids.last { it != user1 }
+
         var user1Net = 0.0 // Pozitifse user2, user1'e borçludur
 
         for (expense in expenses) {

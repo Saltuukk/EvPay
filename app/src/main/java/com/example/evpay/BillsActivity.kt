@@ -141,6 +141,13 @@ class BillsActivity : AppCompatActivity() {
                 batch.commit().addOnSuccessListener {
                     Toast.makeText(this, "Fatura ödendi ve ortak bakiyeye eklendi!", Toast.LENGTH_SHORT).show()
                 }
+                batch.commit()
+                    .addOnSuccessListener {
+                        Toast.makeText(this, "Fatura ödendi ve ortak bakiyeye eklendi!", Toast.LENGTH_SHORT).show()
+                    }
+                    .addOnFailureListener { e ->
+                        Toast.makeText(this, "Hata: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                    }
             }
             .setNegativeButton("İptal", null)
             .show()
