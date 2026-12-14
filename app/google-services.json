@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1054762181810",
+    "project_id": "evpay-9ed28",
+    "storage_bucket": "evpay-9ed28.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1054762181810:android:e97123470da0cc1d1fd5ab",
+        "android_client_info": {
+          "package_name": "com.example.evpay"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCdJw9K1D7VTrKoR_FPJ4dLsk-cjYwQd9g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

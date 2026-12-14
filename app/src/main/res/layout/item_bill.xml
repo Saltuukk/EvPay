@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="2dp"
+    app:cardBackgroundColor="#FFFFFF">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        android:gravity="center_vertical">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvBillTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="İnternet Faturası"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#0F172A" />
+
+            <TextView
+                android:id="@+id/tvBillDue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Son Ödeme: Her ayın 20'si"
+                android:textSize="13sp"
+                android:textColor="#64748B"
+                android:layout_marginTop="4dp" />
+
+            <TextView
+                android:id="@+id/tvBillStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Durum: Ödeme Bekliyor"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="#DC2626"
+                android:layout_marginTop="4dp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPayBill"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="Öde"
+            android:textSize="12sp"
+            app:cornerRadius="8dp"
+            android:backgroundTint="#059669" />
+
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
